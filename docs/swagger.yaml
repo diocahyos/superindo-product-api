@@ -1,0 +1,202 @@
+basePath: /
+definitions:
+  entity.ProductType:
+    enum:
+    - Sayuran
+    - Protein
+    - Buah
+    - Snack
+    type: string
+    x-enum-varnames:
+    - ProductTypeSayuran
+    - ProductTypeProtein
+    - ProductTypeBuah
+    - ProductTypeSnack
+  handler.CreateProductRequest:
+    properties:
+      name:
+        type: string
+      price:
+        type: integer
+      stock:
+        minimum: 0
+        type: integer
+      type:
+        $ref: '#/definitions/entity.ProductType'
+    required:
+    - name
+    - price
+    - stock
+    - type
+    type: object
+  handler.UpdateProductRequest:
+    properties:
+      name:
+        type: string
+      price:
+        type: integer
+      stock:
+        minimum: 0
+        type: integer
+      type:
+        $ref: '#/definitions/entity.ProductType'
+    required:
+    - name
+    - price
+    - stock
+    - type
+    type: object
+  response.ErrorResponse:
+    properties:
+      code:
+        type: string
+      details:
+        additionalProperties:
+          type: string
+        type: object
+      error:
+        type: string
+    type: object
+  response.SuccessResponse:
+    properties:
+      data: {}
+      message:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API for managing supermarket products.
+  title: Superindo Product API
+  version: "1.0"
+paths:
+  /products:
+    get:
+      parameters:
+      - description: Search by name
+        in: query
+        name: name
+        type: string
+      - description: Filter by type (Sayuran,Protein, Buah, Snack)
+        in: query
+        name: type
+        type: string
+      - description: Sort by field (name, price, created_at)
+        in: query
+        name: sort_by
+        type: string
+      - description: Sort direction (asc, desc)
+        in: query
+        name: sort_dir
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+      summary: Get all products
+      tags:
+      - products
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Product data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: Create a new product
+      tags:
+      - products
+  /products/{id}:
+    delete:
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: Delete a product
+      tags:
+      - products
+    get:
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: Get product by ID
+      tags:
+      - products
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated product data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.ErrorResponse'
+      summary: Update a product
+      tags:
+      - products
+swagger: "2.0"
